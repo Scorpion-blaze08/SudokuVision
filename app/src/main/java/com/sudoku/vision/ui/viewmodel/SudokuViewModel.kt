@@ -85,47 +85,27 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
 
     fun suggestMove() {
         val g = _grid.value ?: return
-        if (!repo.hasApiKey()) {
-            _error.value = "Inserisci prima la API Key"
-            return
-        }
         _loading.value = true
         _error.value = null
         _move.value = null
         viewModelScope.launch {
-            val result = repo.suggestMove(g)
+            val cell = SudokuSolver.findNextMove(g)
             _loading.value = false
-            result.onSuccess { m ->
-                if (SudokuSolver.isMoveValid(g, m.row, m.col, m.valore)) {
-                    _move.value = Move(m.row, m.col, m.valore, m.spiegazione)
-                } else {
-                    // Fallback to local solver if Gemini returned an illegal move
-                    val cell = SudokuSolver.findNextMove(g)
-                    if (cell != null) {
-                        val (r, c) = cell
-                        val cands = SudokuSolver.candidates(g, r, c)
-                        if (cands.isNotEmpty()) {
-                            _move.value = Move(r, c, cands[0], "Mossa suggerita dal solutore locale (fallback).")
-                        } else {
-                            _error.value = "Nessuna mossa valida disponibile"
-                        }
+            if (cell != null) {
+                val (r, c) = cell
+                val cands = SudokuSolver.candidates(g, r, c)
+                if (cands.isNotEmpty()) {
+                    val explanation = if (cands.size == 1) {
+                        "Mossa suggerita offline: la cella ha un solo candidato possibile (naked single)."
                     } else {
-                        _error.value = "Nessuna mossa valida disponibile"
+                        "Mossa suggerita offline: cella con meno candidati (${cands.size}): ${cands.joinToString(", ")}."
                     }
-                }
-            }.onFailure { e ->
-                val cell = SudokuSolver.findNextMove(g)
-                if (cell != null) {
-                    val (r, c) = cell
-                    val cands = SudokuSolver.candidates(g, r, c)
-                    if (cands.isNotEmpty()) {
-                        _move.value = Move(r, c, cands[0], "Mossa suggerita dal solutore locale (fallback).")
-                    } else {
-                        _error.value = e.message ?: "Errore suggerimento"
-                    }
+                    _move.value = Move(r, c, cands[0], explanation)
                 } else {
-                    _error.value = e.message ?: "Errore suggerimento"
+                    _error.value = "Nessuna mossa disponibile"
                 }
+            } else {
+                _error.value = "Sudoku già completo o non risolvibile"
             }
         }
     }

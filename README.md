@@ -10,12 +10,12 @@ permette la correzione manuale e offre suggerimenti mosse / risoluzione completa
 - **Acquisizione immagine**: scatto foto con fotocamera o selezione dalla galleria.
 - **OCR Sudoku**: invio immagine a Gemini (gemini-3-flash-preview) con Structured Output JSON.
 - **Griglia editabile**: rendering 9x9, correzione manuale degli errori di riconoscimento.
-- **Suggerisci Mossa**: Gemini trova la mossa più semplice e spiega la logica.
+- **Suggerisci Mossa**: solutore locale (offline) trova la mossa più semplice e spiega la logica.
 - **Risolvi Sudoku**: solutore locale (backtracking) + evidenziazione celle AI.
 
 ## Bonus implementati
 
-- Solutore ibrido: backtracking locale (100% esatto) + Gemini per spiegazione testuale.
+- Solutore offline: backtracking locale (100% esatto) + suggerimenti con spiegazione generata localmente.
 
 ## Setup
 

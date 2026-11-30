@@ -26,25 +26,25 @@ class SudokuGridView @JvmOverloads constructor(
     var onCellTap: ((Int, Int) -> Unit)? = null
 
     private val borderPaint = Paint().apply {
-        color = Color.parseColor("#FFFFFF")
+        color = Color.parseColor("#F5F7FA")
         style = Paint.Style.STROKE
         strokeWidth = 4f
         isAntiAlias = true
     }
     private val thinBorderPaint = Paint().apply {
-        color = Color.parseColor("#555555")
+        color = Color.parseColor("#2E3440")
         style = Paint.Style.STROKE
         strokeWidth = 1f
         isAntiAlias = true
     }
     private val textPaint = Paint().apply {
-        color = Color.parseColor("#E3F2FD")
+        color = Color.parseColor("#F5F7FA")
         textSize = 48f
         isAntiAlias = true
         textAlign = Paint.Align.CENTER
     }
     private val aiTextPaint = Paint().apply {
-        color = Color.parseColor("#81C784")
+        color = Color.parseColor("#4ADE80")
         textSize = 48f
         isAntiAlias = true
         textAlign = Paint.Align.CENTER
@@ -54,11 +54,11 @@ class SudokuGridView @JvmOverloads constructor(
         style = Paint.Style.FILL
     }
     private val selectedPaint = Paint().apply {
-        color = Color.parseColor("#90CAF9")
+        color = Color.parseColor("#4C1D95")
         style = Paint.Style.FILL
     }
     private val bgPaint = Paint().apply {
-        color = Color.parseColor("#1E1E1E")
+        color = Color.parseColor("#1A1D24")
         style = Paint.Style.FILL
     }
 

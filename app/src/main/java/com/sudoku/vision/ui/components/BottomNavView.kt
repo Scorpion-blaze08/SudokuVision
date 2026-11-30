@@ -36,8 +36,8 @@ class BottomNavView @JvmOverloads constructor(
         setPadding(12, 8, 12, 8)
         background = GradientDrawable().apply {
             cornerRadius = 32f * resources.displayMetrics.density
-            setColor(Color.parseColor("#1E1E1E"))
-            setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#333333"))
+            setColor(Color.parseColor("#1A1D24"))
+            setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#2E3440"))
         }
         elevation = 12f
 
@@ -93,11 +93,11 @@ class BottomNavView @JvmOverloads constructor(
             val selected = i == selectedIndex
             val bg = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(if (selected) Color.parseColor("#6A1B9A") else Color.TRANSPARENT)
+                setColor(if (selected) Color.parseColor("#8B5CF6") else Color.TRANSPARENT)
             }
             icon.background = bg
-            icon.setTextColor(if (selected) Color.WHITE else Color.parseColor("#9E9E9E"))
-            labelViews[i].setTextColor(if (selected) Color.parseColor("#BB86FC") else Color.parseColor("#9E9E9E"))
+            icon.setTextColor(if (selected) Color.WHITE else Color.parseColor("#A0A6B5"))
+            labelViews[i].setTextColor(if (selected) Color.parseColor("#C4B5FD") else Color.parseColor("#A0A6B5"))
             itemViews[i].alpha = if (selected) 1f else 0.8f
         }
     }

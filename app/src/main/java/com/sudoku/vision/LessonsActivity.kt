@@ -7,16 +7,15 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import android.widget.ScrollView
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import kotlin.Result
 import com.sudoku.vision.data.api.GeminiRepository
+import com.sudoku.vision.databinding.ActivityLessonsBinding
 import kotlinx.coroutines.launch
 
 class LessonsActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityLessonsBinding
     private val repo by lazy { GeminiRepository(this) }
     private val prefs by lazy { getSharedPreferences("tutor_prefs", MODE_PRIVATE) }
 
@@ -38,98 +37,22 @@ class LessonsActivity : AppCompatActivity() {
         "X-Wing e Swordfish (avanzato)" to "Tecniche avanzate basate su pattern di candidati che si ripetono su righe e colonne, permettendo eliminazioni multiple."
     )
 
-    private lateinit var container: LinearLayout
-    private lateinit var progressBar: ProgressBar
-    private lateinit var progressText: TextView
-    private lateinit var xpText: TextView
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        binding = ActivityLessonsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val root = ScrollView(this)
-        container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(32, 32, 32, 160)
-        }
-
-        val title = TextView(this).apply {
-            text = "🎓 Lezioni Sudoku"
-            textSize = 24f
-            setTextColor(android.graphics.Color.WHITE)
-            setPadding(0, 0, 0, 16)
-        }
-        container.addView(title)
-
-        xpText = TextView(this).apply {
-            text = "XP: ${prefs.getInt("xp", 0)}"
-            textSize = 14f
-            setTextColor(android.graphics.Color.parseColor("#FFD54F"))
-            setPadding(0, 0, 0, 8)
-        }
-        container.addView(xpText)
-
-        progressText = TextView(this).apply {
-            textSize = 14f
-            setTextColor(android.graphics.Color.parseColor("#BBBBBB"))
-            setPadding(0, 0, 0, 8)
-        }
-        container.addView(progressText)
-
-        val pBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = lessons.size
-            progress = completedCount()
-        }
-        container.addView(pBar)
-        progressBar = pBar
-
-        lessons.forEachIndexed { index, lesson ->
-            val btn = Button(this).apply {
-                text = lessonLabel(index, lesson)
-                setOnClickListener { openLesson(index, lesson) }
-            }
-            container.addView(btn, lp())
-        }
-
-        val back = Button(this).apply {
-            text = "Indietro"
-            setOnClickListener { finish() }
-        }
-        container.addView(back, lp())
-
-        root.addView(container)
-        root.setBackgroundColor(android.graphics.Color.parseColor("#121212"))
-
-        val rootFrame = android.widget.FrameLayout(this)
-        rootFrame.setBackgroundColor(android.graphics.Color.parseColor("#121212"))
-        rootFrame.addView(root, android.widget.FrameLayout.LayoutParams(
-            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-            android.widget.FrameLayout.LayoutParams.MATCH_PARENT
-        ))
-        val nav = com.sudoku.vision.ui.components.BottomNavView(this)
-        val navLp = android.widget.FrameLayout.LayoutParams(
-            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = android.view.Gravity.BOTTOM
-            setMargins(48, 0, 48, 48)
-        }
-        rootFrame.addView(nav, navLp)
-        nav.setSelected(1)
-        nav.onSectionSelected = { index ->
+        binding.bottomNav.setSelected(1)
+        binding.bottomNav.onSectionSelected = { index ->
             when (index) {
                 0 -> { startActivity(Intent(this, MainActivity::class.java)); finish() }
                 2 -> { startActivity(Intent(this, GeneratorActivity::class.java)); finish() }
             }
         }
-        setContentView(rootFrame)
 
-        updateProgress()
+        binding.progressLessons.max = lessons.size
+        renderLessons()
     }
-
-    private fun lp() = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-    ).apply { bottomMargin = 12 }
 
     private fun completedSet(): Set<String> =
         prefs.getStringSet("completed", emptySet()) ?: emptySet()
@@ -151,10 +74,24 @@ class LessonsActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateProgress() {
-        progressText.text = "Progresso: ${completedCount()}/${lessons.size} lezioni"
-        progressBar.progress = completedCount()
-        xpText.text = "XP: ${prefs.getInt("xp", 0)}"
+    private fun renderLessons() {
+        binding.txtXp.text = "XP: ${prefs.getInt("xp", 0)}"
+        binding.txtProgress.text = "${completedCount()}/${lessons.size} lezioni"
+        binding.progressLessons.progress = completedCount()
+
+        binding.lessonContainer.removeAllViews()
+        lessons.forEachIndexed { index, lesson ->
+            val btn = Button(this).apply {
+                text = lessonLabel(index, lesson)
+                isAllCaps = false
+                setOnClickListener { openLesson(index, lesson) }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 12 }
+            binding.lessonContainer.addView(btn, lp)
+        }
     }
 
     private fun openLesson(index: Int, topic: String) {
@@ -188,8 +125,7 @@ class LessonsActivity : AppCompatActivity() {
                             .putStringSet("completed", newSet)
                             .putInt("xp", prefs.getInt("xp", 0) + 10)
                             .apply()
-                        updateProgress()
-                        recreate()
+                        renderLessons()
                     }
                 }
                 .setNegativeButton("Chiudi", null)

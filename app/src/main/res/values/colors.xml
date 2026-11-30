@@ -7,10 +7,24 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="grid_bg">#FFF5F5F5</color>
-    <color name="grid_border">#FF333333</color>
-    <color name="cell_original">#FF1A237E</color>
-    <color name="cell_ai">#FF2E7D32</color>
-    <color name="cell_highlight">#FFFFF59D</color>
-    <color name="cell_empty">#FFFFFFFF</color>
+
+    <color name="bg">#0F1115</color>
+    <color name="surface">#1A1D24</color>
+    <color name="surface_variant">#242833</color>
+    <color name="stroke">#2E3440</color>
+    <color name="primary">#8B5CF6</color>
+    <color name="primary_dark">#7C3AED</color>
+    <color name="secondary">#3B82F6</color>
+    <color name="accent">#22D3EE</color>
+    <color name="text_primary">#F5F7FA</color>
+    <color name="text_secondary">#A0A6B5</color>
+    <color name="success">#4ADE80</color>
+    <color name="error">#F87171</color>
+
+    <color name="grid_bg">#1A1D24</color>
+    <color name="grid_border">#F5F7FA</color>
+    <color name="cell_original">#F5F7FA</color>
+    <color name="cell_ai">#4ADE80</color>
+    <color name="cell_highlight">#FACC15</color>
+    <color name="cell_empty">#1A1D24</color>
 </resources>

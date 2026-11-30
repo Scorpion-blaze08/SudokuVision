@@ -148,9 +148,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPopup(message: String, isError: Boolean = false) {
         binding.popupText.text = message
-        binding.popupContainer.setBackgroundColor(
-            if (isError) android.graphics.Color.parseColor("#C62828") else android.graphics.Color.parseColor("#2E7D32")
-        )
+        binding.popupContainer.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 20f * resources.displayMetrics.density
+            setColor(if (isError) android.graphics.Color.parseColor("#7F1D1D") else android.graphics.Color.parseColor("#14532D"))
+            setStroke((1f * resources.displayMetrics.density).toInt(), android.graphics.Color.parseColor("#2E3440"))
+        }
         binding.popupContainer.visibility = View.VISIBLE
         binding.popupContainer.animate().cancel()
         binding.popupContainer.alpha = 0f

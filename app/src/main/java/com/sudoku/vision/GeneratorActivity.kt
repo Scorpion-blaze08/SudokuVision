@@ -3,151 +3,66 @@ package com.sudoku.vision
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.ScrollView
-import android.widget.Spinner
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.sudoku.vision.data.model.SudokuGrid
-import com.sudoku.vision.ui.components.SudokuGridView
+import com.sudoku.vision.databinding.ActivityGeneratorBinding
 import com.sudoku.vision.util.SudokuSolver
-import kotlin.random.Random
 
 class GeneratorActivity : AppCompatActivity() {
 
-    private lateinit var grid: SudokuGridView
+    private lateinit var binding: ActivityGeneratorBinding
     private var puzzle: SudokuGrid = SudokuGrid.empty()
     private var solution: SudokuGrid = SudokuGrid.empty()
     private var currentGrid: SudokuGrid = SudokuGrid.empty()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        binding = ActivityGeneratorBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val root = ScrollView(this)
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(32, 32, 32, 160)
-        }
-
-        val title = TextView(this).apply {
-            text = "🎲 Generatore Sudoku"
-            textSize = 24f
-            setTextColor(android.graphics.Color.WHITE)
-            setPadding(0, 0, 0, 16)
-        }
-        container.addView(title)
-
-        val diffLabel = TextView(this).apply {
-            text = "Difficoltà:"
-            setTextColor(android.graphics.Color.WHITE)
-        }
-        container.addView(diffLabel)
-
-        val diffSpinner = Spinner(this)
-        val diffAdapter = android.widget.ArrayAdapter(
-            this, android.R.layout.simple_spinner_item,
-            listOf("Facile", "Medio", "Difficile")
-        )
-        diffAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        diffSpinner.adapter = diffAdapter
-        container.addView(diffSpinner, lp())
-
-        val btnNew = Button(this).apply { text = "Nuovo puzzle" }
-        val btnCheck = Button(this).apply { text = "Controlla" }
-        val btnSolve = Button(this).apply { text = "Soluzione" }
-        val btnClear = Button(this).apply { text = "Pulisci" }
-        container.addView(btnNew, lp())
-        container.addView(btnCheck, lp())
-        container.addView(btnSolve, lp())
-        container.addView(btnClear, lp())
-
-        grid = SudokuGridView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 900
-            )
-        }
-        container.addView(grid)
-
-        val status = TextView(this).apply {
-            setTextColor(android.graphics.Color.WHITE)
-            setPadding(0, 16, 0, 0)
-        }
-        container.addView(status)
-
-        val back = Button(this).apply {
-            text = "Indietro"
-            setOnClickListener { finish() }
-        }
-        container.addView(back, lp())
-
-        root.addView(container)
-        root.setBackgroundColor(android.graphics.Color.parseColor("#121212"))
-
-        val rootFrame = android.widget.FrameLayout(this)
-        rootFrame.setBackgroundColor(android.graphics.Color.parseColor("#121212"))
-        rootFrame.addView(root, android.widget.FrameLayout.LayoutParams(
-            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-            android.widget.FrameLayout.LayoutParams.MATCH_PARENT
-        ))
-        val nav = com.sudoku.vision.ui.components.BottomNavView(this)
-        val navLp = android.widget.FrameLayout.LayoutParams(
-            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = android.view.Gravity.BOTTOM
-            setMargins(48, 0, 48, 48)
-        }
-        rootFrame.addView(nav, navLp)
-        nav.setSelected(2)
-        nav.onSectionSelected = { index ->
+        binding.bottomNav.setSelected(2)
+        binding.bottomNav.onSectionSelected = { index ->
             when (index) {
                 0 -> { startActivity(Intent(this, MainActivity::class.java)); finish() }
                 1 -> { startActivity(Intent(this, LessonsActivity::class.java)); finish() }
             }
         }
-        setContentView(rootFrame)
 
-        grid.onCellTap = { r, c -> editCell(r, c) }
+        val adapter = android.widget.ArrayAdapter(
+            this, android.R.layout.simple_spinner_item,
+            listOf("Facile", "Medio", "Difficile")
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.spinnerDifficulty.adapter = adapter
 
-        btnNew.setOnClickListener {
-            val diff = diffSpinner.selectedItemPosition
-            status.text = "Generazione in corso..."
-            generate(diff, status)
+        binding.generatorGrid.onCellTap = { r, c -> editCell(r, c) }
+
+        binding.btnNew.setOnClickListener {
+            binding.txtGeneratorStatus.text = "Generazione in corso..."
+            generate(binding.spinnerDifficulty.selectedItemPosition)
         }
-        btnCheck.setOnClickListener {
-            if (!SudokuSolver.isGridValid(currentGrid)) {
-                status.text = "Ci sono conflitti nella griglia."
-            } else if (currentGrid.isFull() && currentGrid == solution) {
-                status.text = "Completato! 🎉"
-            } else {
-                status.text = "Nessun errore. Continua così!"
+        binding.btnCheck.setOnClickListener {
+            binding.txtGeneratorStatus.text = when {
+                !SudokuSolver.isGridValid(currentGrid) -> "Ci sono conflitti nella griglia."
+                currentGrid.isFull() && currentGrid == solution -> "Completato! 🎉"
+                else -> "Nessun errore. Continua così!"
             }
         }
-        btnSolve.setOnClickListener {
-            grid.setSolvedGrid(solution)
-            status.text = "Soluzione mostrata."
+        binding.btnSolution.setOnClickListener {
+            binding.generatorGrid.setSolvedGrid(solution)
+            binding.txtGeneratorStatus.text = "Soluzione mostrata."
         }
-        btnClear.setOnClickListener {
+        binding.btnReset.setOnClickListener {
             currentGrid = puzzle
-            grid.setGrid(puzzle)
-            status.text = ""
+            binding.generatorGrid.setGrid(puzzle)
+            binding.txtGeneratorStatus.text = ""
         }
 
-        // initial
-        generate(1, status)
+        generate(1)
     }
 
-    private fun lp() = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-    ).apply { bottomMargin = 12 }
-
     private fun editCell(r: Int, c: Int) {
-        val cur = puzzle.get(r, c)
-        if (cur != 0) return // don't edit givens
+        if (puzzle.get(r, c) != 0) return
         val input = android.widget.EditText(this).apply {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
         }
@@ -157,32 +72,19 @@ class GeneratorActivity : AppCompatActivity() {
             .setPositiveButton("OK") { _, _ ->
                 val v = input.text.toString().trim().toIntOrNull() ?: 0
                 if (v in 0..9) {
-                    val newGrid = currentGrid.set(r, c, v)
-                    currentGrid = newGrid
-                    grid.setGrid(newGrid)
+                    currentGrid = currentGrid.set(r, c, v)
+                    binding.generatorGrid.setGrid(currentGrid)
                 }
             }
             .setNegativeButton("Annulla", null)
             .show()
     }
 
-    private fun getCurrentGrid(): SudokuGrid {
-        // Rebuild from view? SudokuGridView doesn't expose grid. Keep a field.
-        return puzzle // fallback
-    }
-
-    private fun gridHasErrors(): Boolean {
-        // basic check: no duplicate in rows/cols/boxes among non-zero
-        // We don't have current grid; skip deep check
-        return false
-    }
-
-    private fun generate(diff: Int, status: TextView) {
+    private fun generate(diff: Int) {
         val removeCount = when (diff) {
             0 -> 36
             1 -> 46
-            2 -> 54
-            else -> 46
+            else -> 54
         }
         Thread {
             val full = generateFull()
@@ -191,19 +93,19 @@ class GeneratorActivity : AppCompatActivity() {
                 puzzle = puz
                 solution = sol
                 currentGrid = puz
-                grid.setGrid(puzzle)
-                status.text = "Nuovo puzzle generato."
+                binding.generatorGrid.setGrid(puzzle)
+                binding.txtGeneratorStatus.text = "Nuovo puzzle generato."
             }
         }.start()
     }
 
     private fun generateFull(): Array<IntArray> {
         val g = Array(9) { IntArray(9) }
-        val nums = (1..9).toList()
         fun fill(pos: Int): Boolean {
             if (pos == 81) return true
-            val r = pos / 9; val c = pos % 9
-            for (v in nums.shuffled()) {
+            val r = pos / 9
+            val c = pos % 9
+            for (v in (1..9).shuffled()) {
                 if (valid(g, r, c, v)) {
                     g[r][c] = v
                     if (fill(pos + 1)) return true
@@ -218,7 +120,8 @@ class GeneratorActivity : AppCompatActivity() {
 
     private fun valid(g: Array<IntArray>, r: Int, c: Int, v: Int): Boolean {
         for (i in 0..8) if (g[r][i] == v || g[i][c] == v) return false
-        val br = (r / 3) * 3; val bc = (c / 3) * 3
+        val br = (r / 3) * 3
+        val bc = (c / 3) * 3
         for (i in br until br + 3) for (j in bc until bc + 3) if (g[i][j] == v) return false
         return true
     }
@@ -228,7 +131,8 @@ class GeneratorActivity : AppCompatActivity() {
         fun rec(pos: Int) {
             if (count >= 2) return
             if (pos == 81) { count++; return }
-            val r = pos / 9; val c = pos % 9
+            val r = pos / 9
+            val c = pos % 9
             if (g[r][c] != 0) { rec(pos + 1); return }
             for (v in 1..9) {
                 if (valid(g, r, c, v)) {
@@ -245,11 +149,11 @@ class GeneratorActivity : AppCompatActivity() {
 
     private fun generatePuzzle(full: Array<IntArray>, removeCount: Int): Pair<SudokuGrid, SudokuGrid> {
         val puzzle = Array(9) { full[it].copyOf() }
-        val cells = (0 until 81).shuffled()
         var removed = 0
-        for (idx in cells) {
+        for (idx in (0 until 81).shuffled()) {
             if (removed >= removeCount) break
-            val r = idx / 9; val c = idx % 9
+            val r = idx / 9
+            val c = idx % 9
             val backup = puzzle[r][c]
             puzzle[r][c] = 0
             if (countSolutions(puzzle.map { it.copyOf() }.toTypedArray()) != 1) {
@@ -258,8 +162,6 @@ class GeneratorActivity : AppCompatActivity() {
                 removed++
             }
         }
-        val pGrid = SudokuGrid(puzzle.map { it.toList() })
-        val sGrid = SudokuGrid(full.map { it.toList() })
-        return pGrid to sGrid
+        return SudokuGrid(puzzle.map { it.toList() }) to SudokuGrid(full.map { it.toList() })
     }
 }

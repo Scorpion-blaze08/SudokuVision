@@ -17,4 +17,8 @@
     <string name="move_explanation">Spiegazione</string>
     <string name="ai_filled">Celle inserite dall\'AI</string>
     <string name="original">Cifre originali</string>
+    <string-array name="nav_sections">
+        <item>Sudoku</item>
+        <item>Lezioni</item>
+    </string-array>
 </resources>

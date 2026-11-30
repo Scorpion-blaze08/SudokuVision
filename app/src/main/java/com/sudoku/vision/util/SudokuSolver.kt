@@ -10,21 +10,30 @@ object SudokuSolver {
     }
 
     private fun backtrack(g: MutableList<MutableList<Int>>): Boolean {
+        // Find the empty cell with fewest candidates (MRV heuristic)
+        var bestR = -1
+        var bestC = -1
+        var bestCands: List<Int>? = null
         for (r in 0..8) {
             for (c in 0..8) {
                 if (g[r][c] == 0) {
-                    for (v in 1..9) {
-                        if (isValid(g, r, c, v)) {
-                            g[r][c] = v
-                            if (backtrack(g)) return true
-                            g[r][c] = 0
-                        }
+                    val cands = (1..9).filter { isValid(g, r, c, it) }
+                    if (cands.isEmpty()) return false
+                    if (bestCands == null || cands.size < bestCands!!.size) {
+                        bestR = r; bestC = c; bestCands = cands
+                        if (cands.size == 1) break
                     }
-                    return false
                 }
             }
+            if (bestCands != null && bestCands!!.size == 1) break
         }
-        return true
+        if (bestR == -1) return true // no empty cells
+        for (v in bestCands!!) {
+            g[bestR][bestC] = v
+            if (backtrack(g)) return true
+            g[bestR][bestC] = 0
+        }
+        return false
     }
 
     fun isValid(grid: List<List<Int>>, row: Int, col: Int, value: Int): Boolean {

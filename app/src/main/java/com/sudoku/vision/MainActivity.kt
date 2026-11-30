@@ -101,6 +101,18 @@ class MainActivity : AppCompatActivity() {
             binding.btnExplain.visibility = View.GONE
         }
         binding.btnExplain.setOnClickListener { explainCurrentSudoku() }
+
+        var initial = true
+        binding.spinnerNav.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (initial) { initial = false; return }
+                if (position == 1) {
+                    startActivity(Intent(this@MainActivity, LessonsActivity::class.java))
+                    finish()
+                }
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
     }
 
     private fun launchCamera() {

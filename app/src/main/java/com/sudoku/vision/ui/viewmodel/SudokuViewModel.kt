@@ -118,14 +118,16 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
         _loading.value = true
         _error.value = null
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
             val solved = repo.solveLocal(g)
-            _loading.value = false
-            if (solved != null) {
-                _solvedGrid.value = solved
-                _statusMessage.value = "Sudoku risolto!"
-            } else {
-                _error.value = "Sudoku non risolvibile con le cifre attuali"
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                _loading.value = false
+                if (solved != null) {
+                    _solvedGrid.value = solved
+                    _statusMessage.value = "Sudoku risolto!"
+                } else {
+                    _error.value = "Sudoku non risolvibile con le cifre attuali"
+                }
             }
         }
     }

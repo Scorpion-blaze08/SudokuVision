@@ -1,6 +1,7 @@
 package com.sudoku.vision
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -51,13 +52,38 @@ class LessonsActivity : AppCompatActivity() {
             setPadding(32, 32, 32, 32)
         }
 
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
         val title = TextView(this).apply {
             text = "🎓 Lezioni Sudoku"
-            textSize = 24f
+            textSize = 20f
             setTextColor(android.graphics.Color.WHITE)
-            setPadding(0, 0, 0, 8)
         }
-        container.addView(title)
+        header.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+        val spinner = android.widget.Spinner(this)
+        val adapter = android.widget.ArrayAdapter(
+            this, android.R.layout.simple_spinner_item,
+            listOf("Lezioni", "Sudoku")
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = adapter
+        spinner.setSelection(0)
+        var initial = true
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (initial) { initial = false; return }
+                if (position == 1) {
+                    startActivity(Intent(this@LessonsActivity, MainActivity::class.java))
+                    finish()
+                }
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+        header.addView(spinner)
+        container.addView(header, lp())
 
         xpText = TextView(this).apply {
             text = "XP: ${prefs.getInt("xp", 0)}"

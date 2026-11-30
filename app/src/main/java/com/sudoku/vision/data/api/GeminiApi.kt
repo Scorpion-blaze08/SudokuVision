@@ -158,6 +158,21 @@ l'argomento: "$topic". Usa esempi concreti se utile. Non usare JSON, solo testo.
             }
         }
 
+    suspend fun explainSolution(originalJson: String, solvedJson: String): Result<String> =
+        withContext(Dispatchers.IO) {
+            try {
+                val prompt = """Sei un tutor di Sudoku. Data la griglia iniziale: $originalJson e la soluzione: $solvedJson,
+spiega in italiano (max 150 parole) quali tecniche sono state usate per risolvere (es. naked singles, hidden singles, eliminazione).
+Sii didattico e incoraggiante (stile Duolingo). Solo testo."""
+                val body = buildTextRequestJson(prompt)
+                val response = executeRequest(body)
+                val text = extractText(response)
+                Result.success(text.trim())
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
     private fun extractJson(text: String): String {
         // Find JSON object in text
         val start = text.indexOf('{')

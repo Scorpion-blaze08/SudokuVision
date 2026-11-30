@@ -177,6 +177,23 @@ class MainActivity : AppCompatActivity() {
         viewModel.solvedGrid.observe(this, Observer { solved ->
             if (solved != null) {
                 binding.sudokuGrid.setSolvedGrid(solved)
+                // Save last solved puzzle for the tutor
+                val original = viewModel.grid.value
+                getSharedPreferences("tutor_prefs", Context.MODE_PRIVATE).edit()
+                    .putString("last_original", original?.toJson())
+                    .putString("last_solved", solved.toJson())
+                    .apply()
+                // Offer tutor explanation
+                AlertDialog.Builder(this)
+                    .setTitle("Sudoku risolto! 🎉")
+                    .setMessage("Vuoi che il tutor spieghi le tecniche usate per risolverlo?")
+                    .setPositiveButton("Sì, spiega") { _, _ ->
+                        startActivity(Intent(this, TutorActivity::class.java).apply {
+                            putExtra("analyze_last", true)
+                        })
+                    }
+                    .setNegativeButton("No", null)
+                    .show()
             }
         })
         viewModel.move.observe(this, Observer { move ->

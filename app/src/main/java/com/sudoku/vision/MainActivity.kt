@@ -102,19 +102,12 @@ class MainActivity : AppCompatActivity() {
         }
         binding.btnExplain.setOnClickListener { explainCurrentSudoku() }
 
-        var initial = true
-        binding.spinnerNav.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (initial) { initial = false; return }
-                if (position == 1) {
-                    startActivity(Intent(this@MainActivity, LessonsActivity::class.java))
-                    finish()
-                } else if (position == 2) {
-                    startActivity(Intent(this@MainActivity, GeneratorActivity::class.java))
-                    finish()
-                }
+        binding.bottomNav.setSelected(0)
+        binding.bottomNav.onSectionSelected = { index ->
+            when (index) {
+                1 -> { startActivity(Intent(this, LessonsActivity::class.java)); finish() }
+                2 -> { startActivity(Intent(this, GeneratorActivity::class.java)); finish() }
             }
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }
     }
 

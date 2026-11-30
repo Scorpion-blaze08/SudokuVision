@@ -49,44 +49,16 @@ class LessonsActivity : AppCompatActivity() {
         val root = ScrollView(this)
         container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(32, 32, 32, 32)
+            setPadding(32, 32, 32, 160)
         }
 
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-        }
         val title = TextView(this).apply {
             text = "🎓 Lezioni Sudoku"
-            textSize = 20f
+            textSize = 24f
             setTextColor(android.graphics.Color.WHITE)
+            setPadding(0, 0, 0, 16)
         }
-        header.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-
-        val spinner = android.widget.Spinner(this)
-        val adapter = android.widget.ArrayAdapter(
-            this, android.R.layout.simple_spinner_item,
-            listOf("Lezioni", "Sudoku", "Generatore")
-        )
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinner.adapter = adapter
-        spinner.setSelection(0)
-        var initial = true
-        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (initial) { initial = false; return }
-                if (position == 1) {
-                    startActivity(Intent(this@LessonsActivity, MainActivity::class.java))
-                    finish()
-                } else if (position == 2) {
-                    startActivity(Intent(this@LessonsActivity, GeneratorActivity::class.java))
-                    finish()
-                }
-            }
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
-        }
-        header.addView(spinner)
-        container.addView(header, lp())
+        container.addView(title)
 
         xpText = TextView(this).apply {
             text = "XP: ${prefs.getInt("xp", 0)}"
@@ -126,7 +98,30 @@ class LessonsActivity : AppCompatActivity() {
 
         root.addView(container)
         root.setBackgroundColor(android.graphics.Color.parseColor("#121212"))
-        setContentView(root)
+
+        val rootFrame = android.widget.FrameLayout(this)
+        rootFrame.setBackgroundColor(android.graphics.Color.parseColor("#121212"))
+        rootFrame.addView(root, android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        val nav = com.sudoku.vision.ui.components.BottomNavView(this)
+        val navLp = android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = android.view.Gravity.BOTTOM
+            setMargins(48, 0, 48, 48)
+        }
+        rootFrame.addView(nav, navLp)
+        nav.setSelected(1)
+        nav.onSectionSelected = { index ->
+            when (index) {
+                0 -> { startActivity(Intent(this, MainActivity::class.java)); finish() }
+                2 -> { startActivity(Intent(this, GeneratorActivity::class.java)); finish() }
+            }
+        }
+        setContentView(rootFrame)
 
         updateProgress()
     }

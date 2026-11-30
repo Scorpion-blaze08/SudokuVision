@@ -35,8 +35,27 @@ object ImageUtils {
     }
 
     private fun loadBitmap(context: Context, uri: Uri): Bitmap {
-        val input = context.contentResolver.openInputStream(uri)
-        return BitmapFactory.decodeStream(input) ?: throw Exception("Impossibile caricare l'immagine")
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        val sample = calculateInSampleSize(bounds, 2048, 2048)
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        return context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, opts)
+        } ?: throw Exception("Impossibile caricare l'immagine")
+    }
+
+    private fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int, reqHeight: Int): Int {
+        val height = options.outHeight
+        val width = options.outWidth
+        var inSampleSize = 1
+        if (height > reqHeight || width > reqWidth) {
+            val halfHeight = height / 2
+            val halfWidth = width / 2
+            while (halfHeight / inSampleSize >= reqHeight && halfWidth / inSampleSize >= reqWidth) {
+                inSampleSize *= 2
+            }
+        }
+        return inSampleSize
     }
 
     private fun scaleBitmap(bitmap: Bitmap, maxSize: Int): Bitmap {

@@ -195,10 +195,12 @@ class MainActivity : AppCompatActivity() {
             }
         })
         viewModel.loading.observe(this, Observer { loading ->
-            binding.progressBar.visibility = if (loading) View.VISIBLE else View.GONE
+            binding.loadingOverlay.visibility = if (loading) View.VISIBLE else View.GONE
             binding.btnSuggestMove.isEnabled = !loading
             binding.btnSolve.isEnabled = !loading
             binding.btnOcr.isEnabled = !loading
+            binding.btnTakePhoto.isEnabled = !loading
+            binding.btnPickGallery.isEnabled = !loading
         })
         viewModel.error.observe(this, Observer { err ->
             err?.let {

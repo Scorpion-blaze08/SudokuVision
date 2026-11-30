@@ -182,14 +182,6 @@
                 app:backgroundTint="@null"
                 android:textColor="#FFFFFF" />
 
-            <ProgressBar
-                android:id="@+id/progressBar"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:visibility="gone"
-                android:layout_marginBottom="8dp" />
-
             <TextView
                 android:id="@+id/txtMoveExplanation"
                 android:layout_width="match_parent"
@@ -201,6 +193,31 @@
 
         </LinearLayout>
     </ScrollView>
+
+    <!-- Loading overlay -->
+    <LinearLayout
+        android:id="@+id/loadingOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="#80000000"
+        android:visibility="gone"
+        android:elevation="20dp">
+
+        <ProgressBar
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminateTint="#FFFFFF" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Caricamento..."
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:layout_marginTop="12dp" />
+    </LinearLayout>
 
     <!-- Popup overlay -->
     <LinearLayout

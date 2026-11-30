@@ -75,16 +75,6 @@
                 app:backgroundTint="@null"
                 android:textColor="#FFFFFF" />
 
-            <!-- Image preview -->
-            <ImageView
-                android:id="@+id/imgPreview"
-                android:layout_width="match_parent"
-                android:layout_height="180dp"
-                android:scaleType="centerCrop"
-                android:background="#1E1E1E"
-                android:visibility="gone"
-                android:layout_marginBottom="12dp" />
-
             <!-- Sudoku Grid -->
             <LinearLayout
                 android:layout_width="match_parent"

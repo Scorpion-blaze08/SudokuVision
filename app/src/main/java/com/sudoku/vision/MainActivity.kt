@@ -18,8 +18,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import com.sudoku.vision.databinding.ActivityMainBinding
+import com.sudoku.vision.data.api.GeminiRepository
 import com.sudoku.vision.ui.viewmodel.SudokuViewModel
+import kotlinx.coroutines.launch
 import com.sudoku.vision.util.ImageUtils
 import java.io.File
 
@@ -27,6 +30,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: SudokuViewModel by viewModels()
+    private val repo by lazy { GeminiRepository(this) }
 
     private var photoFile: File? = null
     private var photoUri: Uri? = null
@@ -94,10 +98,9 @@ class MainActivity : AppCompatActivity() {
         binding.btnClear.setOnClickListener {
             viewModel.clearGrid()
             binding.txtMoveExplanation.text = ""
+            binding.btnExplain.visibility = View.GONE
         }
-        binding.btnTutor.setOnClickListener {
-            startActivity(Intent(this, TutorActivity::class.java))
-        }
+        binding.btnExplain.setOnClickListener { explainCurrentSudoku() }
     }
 
     private fun launchCamera() {
@@ -160,6 +163,35 @@ class MainActivity : AppCompatActivity() {
             .start()
     }
 
+    private fun explainCurrentSudoku() {
+        val prefs = getSharedPreferences("tutor_prefs", Context.MODE_PRIVATE)
+        val original = prefs.getString("last_original", null)
+        val solved = prefs.getString("last_solved", null)
+        if (original == null || solved == null) {
+            showPopup("Nessun Sudoku risolto da spiegare.", true)
+            return
+        }
+        val progress = android.widget.ProgressBar(this)
+        val loadingDialog = AlertDialog.Builder(this)
+            .setTitle("Spiegazione in corso...")
+            .setView(progress)
+            .setCancelable(false)
+            .create()
+        loadingDialog.show()
+        lifecycleScope.launch {
+            val result = if (repo.hasApiKey()) repo.explainSolution(original, solved) else Result.failure(Exception("no key"))
+            loadingDialog.dismiss()
+            val text = result.getOrElse {
+                "Senza API Key non posso generare la spiegazione. Ecco un consiglio: cerca naked singles e hidden singles."
+            }
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Spiegazione del Sudoku")
+                .setMessage(text)
+                .setPositiveButton("OK", null)
+                .show()
+        }
+    }
+
     private fun handleImage(uri: Uri) {
         showPopup("Immagine caricata. Premi 'Analizza Sudoku'.", false)
         binding.btnOcr.setOnClickListener {
@@ -177,23 +209,13 @@ class MainActivity : AppCompatActivity() {
         viewModel.solvedGrid.observe(this, Observer { solved ->
             if (solved != null) {
                 binding.sudokuGrid.setSolvedGrid(solved)
-                // Save last solved puzzle for the tutor
                 val original = viewModel.grid.value
                 getSharedPreferences("tutor_prefs", Context.MODE_PRIVATE).edit()
                     .putString("last_original", original?.toJson())
                     .putString("last_solved", solved.toJson())
                     .apply()
-                // Offer tutor explanation
-                AlertDialog.Builder(this)
-                    .setTitle("Sudoku risolto! 🎉")
-                    .setMessage("Vuoi che il tutor spieghi le tecniche usate per risolverlo?")
-                    .setPositiveButton("Sì, spiega") { _, _ ->
-                        startActivity(Intent(this, TutorActivity::class.java).apply {
-                            putExtra("analyze_last", true)
-                        })
-                    }
-                    .setNegativeButton("No", null)
-                    .show()
+                binding.btnExplain.visibility = View.VISIBLE
+                showPopup("Sudoku risolto! Premi 'Spiegami' per la spiegazione.", false)
             }
         })
         viewModel.move.observe(this, Observer { move ->

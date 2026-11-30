@@ -163,10 +163,11 @@
                 android:textColor="#FFFFFF" />
 
             <Button
-                android:id="@+id/btnTutor"
+                android:id="@+id/btnExplain"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Tutor Sudoku (lezioni)"
+                android:text="Spiegami"
+                android:visibility="gone"
                 android:layout_marginBottom="12dp"
                 android:background="@drawable/gradient_button"
                 app:backgroundTint="@null"

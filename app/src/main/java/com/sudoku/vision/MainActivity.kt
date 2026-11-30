@@ -57,10 +57,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private val themePrefs by lazy { getSharedPreferences("theme_prefs", Context.MODE_PRIVATE) }
-
     override fun onCreate(savedInstanceState: Bundle?) {
-        applySavedTheme()
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -97,7 +95,6 @@ class MainActivity : AppCompatActivity() {
             viewModel.clearGrid()
             binding.txtMoveExplanation.text = ""
         }
-        binding.btnTheme.setOnClickListener { toggleTheme() }
     }
 
     private fun launchCamera() {
@@ -133,22 +130,6 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton("Annulla", null)
             .show()
-    }
-
-    private fun applySavedTheme() {
-        val dark = themePrefs.getBoolean("dark", false)
-        AppCompatDelegate.setDefaultNightMode(
-            if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-        )
-    }
-
-    private fun toggleTheme() {
-        val dark = !themePrefs.getBoolean("dark", false)
-        themePrefs.edit().putBoolean("dark", dark).apply()
-        AppCompatDelegate.setDefaultNightMode(
-            if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-        )
-        recreate()
     }
 
     private fun showPopup(message: String, isError: Boolean = false) {

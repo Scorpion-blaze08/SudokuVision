@@ -18,7 +18,7 @@ class GeneratorActivity : AppCompatActivity() {
     private var solution: SudokuGrid = SudokuGrid.empty()
     private var currentGrid: SudokuGrid = SudokuGrid.empty()
 
-    private enum class CheckState { CORRECT, WRONG, CONFLICT, INCOMPLETE }
+    private enum class PopupKind { SUCCESS, ERROR, INFO }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,38 +44,36 @@ class GeneratorActivity : AppCompatActivity() {
 
         binding.btnNew.setOnClickListener {
             binding.txtGeneratorStatus.text = "Generazione in corso..."
+            hidePopup()
             generate(binding.spinnerDifficulty.selectedItemPosition)
         }
         binding.btnCheck.setOnClickListener {
+            binding.txtGeneratorStatus.text = ""
             when {
                 !SudokuSolver.isGridValid(currentGrid) -> {
-                    showCheckFlag(CheckState.CONFLICT)
-                    binding.txtGeneratorStatus.text = getString(R.string.generator_status_conflict)
+                    showPopup(getString(R.string.generator_status_conflict), PopupKind.ERROR)
                 }
                 currentGrid.isFull() && currentGrid == solution -> {
-                    showCheckFlag(CheckState.CORRECT)
-                    binding.txtGeneratorStatus.text = getString(R.string.generator_status_correct)
+                    showPopup(getString(R.string.generator_status_correct), PopupKind.SUCCESS)
                 }
                 currentGrid.isFull() -> {
-                    showCheckFlag(CheckState.WRONG)
-                    binding.txtGeneratorStatus.text = getString(R.string.generator_status_wrong)
+                    showPopup(getString(R.string.generator_status_wrong), PopupKind.ERROR)
                 }
                 else -> {
-                    showCheckFlag(CheckState.INCOMPLETE)
-                    binding.txtGeneratorStatus.text = getString(R.string.generator_status_incomplete)
+                    showPopup(getString(R.string.generator_status_incomplete), PopupKind.INFO)
                 }
             }
         }
         binding.btnSolution.setOnClickListener {
             binding.generatorGrid.setSolvedGrid(solution)
             binding.txtGeneratorStatus.text = "Soluzione mostrata."
-            hideCheckFlag()
+            hidePopup()
         }
         binding.btnReset.setOnClickListener {
             currentGrid = puzzle
             binding.generatorGrid.setGrid(puzzle)
             binding.txtGeneratorStatus.text = ""
-            hideCheckFlag()
+            hidePopup()
         }
 
         generate(1)
@@ -115,52 +113,67 @@ class GeneratorActivity : AppCompatActivity() {
                 currentGrid = puz
                 binding.generatorGrid.setGrid(puzzle)
                 binding.txtGeneratorStatus.text = "Nuovo puzzle generato."
-                hideCheckFlag()
+                hidePopup()
             }
         }.start()
     }
 
-    private fun showCheckFlag(state: CheckState) {
-        val labelRes = when (state) {
-            CheckState.CORRECT -> R.string.generator_check_correct
-            CheckState.WRONG -> R.string.generator_check_wrong
-            CheckState.CONFLICT -> R.string.generator_check_conflict
-            CheckState.INCOMPLETE -> R.string.generator_check_incomplete
+    private fun showPopup(message: String, kind: PopupKind) {
+        val backgroundRes = when (kind) {
+            PopupKind.SUCCESS -> R.color.success_bg
+            PopupKind.ERROR -> R.color.error_bg
+            PopupKind.INFO -> R.color.surface_variant
         }
-        val backgroundRes = when (state) {
-            CheckState.CORRECT -> R.color.success_bg
-            CheckState.WRONG, CheckState.CONFLICT -> R.color.error_bg
-            CheckState.INCOMPLETE -> R.color.surface_variant
+        val strokeRes = when (kind) {
+            PopupKind.SUCCESS -> R.color.success
+            PopupKind.ERROR -> R.color.error
+            PopupKind.INFO -> R.color.stroke
         }
-        val strokeRes = when (state) {
-            CheckState.CORRECT -> R.color.success
-            CheckState.WRONG, CheckState.CONFLICT -> R.color.error
-            CheckState.INCOMPLETE -> R.color.stroke
-        }
-        val textRes = when (state) {
-            CheckState.CORRECT -> R.color.success
-            CheckState.WRONG, CheckState.CONFLICT -> R.color.error
-            CheckState.INCOMPLETE -> R.color.text_secondary
+        val textRes = when (kind) {
+            PopupKind.SUCCESS -> R.color.success
+            PopupKind.ERROR -> R.color.error
+            PopupKind.INFO -> R.color.text_secondary
         }
 
         val density = resources.displayMetrics.density
-        binding.checkFlag.apply {
-            text = getString(labelRes)
-            setTextColor(ContextCompat.getColor(this@GeneratorActivity, textRes))
-            background = GradientDrawable().apply {
-                cornerRadius = 10f * density
-                setColor(ContextCompat.getColor(this@GeneratorActivity, backgroundRes))
-                setStroke(
-                    (1f * density).toInt(),
-                    ContextCompat.getColor(this@GeneratorActivity, strokeRes)
-                )
-            }
-            visibility = View.VISIBLE
+        binding.popupText.text = message
+        binding.popupText.setTextColor(ContextCompat.getColor(this, textRes))
+        binding.popupContainer.background = GradientDrawable().apply {
+            cornerRadius = 20f * density
+            setColor(ContextCompat.getColor(this@GeneratorActivity, backgroundRes))
+            setStroke((1f * density).toInt(), ContextCompat.getColor(this@GeneratorActivity, strokeRes))
         }
+
+        binding.popupContainer.visibility = View.VISIBLE
+        binding.popupContainer.animate().cancel()
+        binding.popupContainer.alpha = 0f
+        binding.popupContainer.scaleX = 0.8f
+        binding.popupContainer.scaleY = 0.8f
+        binding.popupContainer.animate()
+            .alpha(1f).scaleX(1f).scaleY(1f)
+            .setDuration(250)
+            .start()
+
+        binding.popupContainer.removeCallbacks(hidePopupRunnable)
+        binding.popupContainer.postDelayed(
+            hidePopupRunnable,
+            if (kind == PopupKind.ERROR) 4000L else 3000L
+        )
     }
 
-    private fun hideCheckFlag() {
-        binding.checkFlag.visibility = View.GONE
+    private val hidePopupRunnable = Runnable {
+        binding.popupContainer.animate()
+            .alpha(0f).scaleX(0.8f).scaleY(0.8f)
+            .setDuration(200)
+            .withEndAction { binding.popupContainer.visibility = View.GONE }
+            .start()
+    }
+
+    private fun hidePopup() {
+        binding.popupContainer.removeCallbacks(hidePopupRunnable)
+        binding.popupContainer.animate().cancel()
+        binding.popupContainer.visibility = View.GONE
+        binding.popupContainer.alpha = 0f
     }
 
     private fun generateFull(): Array<IntArray> {

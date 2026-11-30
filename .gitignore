@@ -29,3 +29,6 @@ Thumbs.db
 
 # Environment / secrets
 .env
+
+# Build artifacts to attach manually
+*.apk

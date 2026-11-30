@@ -66,7 +66,7 @@ class LessonsActivity : AppCompatActivity() {
         val spinner = android.widget.Spinner(this)
         val adapter = android.widget.ArrayAdapter(
             this, android.R.layout.simple_spinner_item,
-            listOf("Lezioni", "Sudoku")
+            listOf("Lezioni", "Sudoku", "Generatore")
         )
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinner.adapter = adapter
@@ -77,6 +77,9 @@ class LessonsActivity : AppCompatActivity() {
                 if (initial) { initial = false; return }
                 if (position == 1) {
                     startActivity(Intent(this@LessonsActivity, MainActivity::class.java))
+                    finish()
+                } else if (position == 2) {
+                    startActivity(Intent(this@LessonsActivity, GeneratorActivity::class.java))
                     finish()
                 }
             }

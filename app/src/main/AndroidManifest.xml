@@ -34,6 +34,10 @@
             android:name=".LessonsActivity"
             android:exported="false"
             android:theme="@style/Theme.SudokuVision" />
+        <activity
+            android:name=".GeneratorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SudokuVision" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

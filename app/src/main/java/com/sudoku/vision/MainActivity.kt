@@ -109,6 +109,9 @@ class MainActivity : AppCompatActivity() {
                 if (position == 1) {
                     startActivity(Intent(this@MainActivity, LessonsActivity::class.java))
                     finish()
+                } else if (position == 2) {
+                    startActivity(Intent(this@MainActivity, GeneratorActivity::class.java))
+                    finish()
                 }
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}

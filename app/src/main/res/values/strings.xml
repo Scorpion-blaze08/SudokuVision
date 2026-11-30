@@ -1,24 +1,37 @@
 <resources>
     <string name="app_name">AI Sudoku Vision</string>
-    <string name="api_key_hint">Incolla qui la tua Gemini API Key</string>
-    <string name="save_api_key">Salva API Key</string>
-    <string name="take_photo">Scatta Foto</string>
-    <string name="pick_gallery">Scegli dalla Galleria</string>
+    <string name="take_photo">Scatta foto</string>
+    <string name="pick_gallery">Scegli dalla galleria</string>
     <string name="ocr_button">Analizza Sudoku (OCR)</string>
-    <string name="suggest_move">Suggerisci Mossa</string>
+    <string name="suggest_move">Suggerisci mossa</string>
     <string name="solve_sudoku">Risolvi Sudoku</string>
-    <string name="clear_grid">Pulisci Griglia</string>
-    <string name="no_api_key">Inserisci prima la API Key</string>
-    <string name="ocr_loading">Analisi immagine in corso…</string>
-    <string name="solve_loading">Risoluzione in corso…</string>
-    <string name="suggest_loading">Cerco la mossa migliore…</string>
-    <string name="api_key_saved">API Key salvata!</string>
-    <string name="error_generic">Errore: %1$s</string>
-    <string name="move_explanation">Spiegazione</string>
-    <string name="ai_filled">Celle inserite dall\'AI</string>
-    <string name="original">Cifre originali</string>
+    <string name="clear_grid">Pulisci griglia</string>
+    <string name="explain">Spiegami</string>
+    <string name="tutor">Lezioni</string>
+    <string name="generator">Generatore</string>
+    <string name="hint_image_loaded">Immagine caricata. Premi “Analizza Sudoku”.</string>
+    <string name="status_solved">Sudoku risolto! Premi “Spiegami” per la spiegazione.</string>
+    <string name="status_no_moves">Nessuna mossa disponibile.</string>
+    <string name="status_complete">Sudoku già completo o non risolvibile.</string>
+    <string name="error_conflict">La griglia contiene conflitti. Correggi prima di risolvere.</string>
+    <string name="error_unsolvable">Sudoku non risolvibile con le cifre attuali.</string>
+    <string name="error_no_image">Nessuna immagine caricata.</string>
+    <string name="loading">Caricamento…</string>
+    <string name="legend_original">Originali</string>
+    <string name="legend_ai">Inserite dall’AI</string>
+    <string name="move_suggested">Mossa suggerita</string>
+    <string name="splash_choose">Scegli una sezione</string>
+    <string name="nav_sudoku">Sudoku</string>
+    <string name="nav_lessons">Lezioni</string>
+    <string name="nav_generator">Generatore</string>
     <string-array name="nav_sections">
         <item>Sudoku</item>
         <item>Lezioni</item>
+        <item>Generatore</item>
+    </string-array>
+    <string-array name="difficulty_levels">
+        <item>Facile</item>
+        <item>Medio</item>
+        <item>Difficile</item>
     </string-array>
 </resources>

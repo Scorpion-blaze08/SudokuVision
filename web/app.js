@@ -604,7 +604,8 @@ function renderNav() {
   const items = [
     { key: 'sudoku', label: 'Sudoku', icon: '🧩' },
     { key: 'lessons', label: 'Lezioni', icon: '🎓' },
-    { key: 'generator', label: 'Generatore', icon: '🎲' }
+    { key: 'generator', label: 'Generatore', icon: '🎲' },
+    { key: 'app', label: 'App', icon: '📲' }
   ];
   const active = section === 'lesson' ? 'lessons' : section;
   return `<nav class="bottom-nav">${items.map(item => `
@@ -619,6 +620,17 @@ function renderSudoku() {
     <div class="header">
       <h1>AI Sudoku Vision</h1>
       <p>Scatta una foto, risolvi e impara il Sudoku.</p>
+    </div>
+
+    <div class="card app-banner">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <span style="font-size:28px">📲</span>
+        <div style="flex:1">
+          <strong style="color:var(--primary-light)">Esperienza completa</strong>
+          <div style="color:var(--muted);font-size:12px;margin-top:2px">L'app Android è la scelta consigliata.</div>
+        </div>
+      </div>
+      <button class="btn outline" data-act="nav" data-section="app">Scarica l'app</button>
     </div>
 
     <div class="card">
@@ -955,6 +967,49 @@ function renderGenerator() {
     <div class="status-text">${esc(generatorStatus)}</div>`;
 }
 
+function renderApp() {
+  return `
+    <div class="header">
+      <h1>App Android</h1>
+      <p>La scelta migliore per un’esperienza illimitata.</p>
+    </div>
+
+    <div class="card download-card">
+      <span class="pill primary">CONSIGLIATA</span>
+      <div class="step-title">SudokuVision sempre con te</div>
+      <p class="ai-paragraph">Installa l’app per usare fotocamera, solver, generatore e lezioni in un’interfaccia nativa, senza i limiti del browser.</p>
+      <a class="btn" href="SudokuVision.apk" download="SudokuVision.apk" aria-label="Scarica l'APK di SudokuVision">Scarica l’APK Android</a>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="nav" data-section="sudoku">Continua sul web</button></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Perché scegliere l’app</h2>
+      <ul class="feature-list">
+        <li><span>📸</span><div><strong>Fotocamera nativa</strong><small>Inquadra il Sudoku e analizzalo senza passare dal browser.</small></div></li>
+        <li><span>⚡</span><div><strong>Solver e generatore offline</strong><small>Mosse, suggerimenti e puzzle unici disponibili anche senza rete.</small></div></li>
+        <li><span>🎓</span><div><strong>Lezioni e progressi salvati</strong><small>XP, quiz e sblocco delle lezioni restano sul dispositivo.</small></div></li>
+        <li><span>🌙</span><div><strong>Stesso tema scuro</strong><small>La stessa identica interfaccia che vedi qui, ottimizzata per Android.</small></div></li>
+        <li><span>🔓</span><div><strong>Esperienza illimitata</strong><small>Tutte le funzioni sempre a portata di mano, senza i limiti del sito.</small></div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Come installarla</h2>
+      <ul class="install-steps">
+        <li>Scarica l’APK sul telefono.</li>
+        <li>Apri il file dal gestore download.</li>
+        <li>Consenti “Installa da fonti sconosciute” quando richiesto.</li>
+      </ul>
+      <p class="ai-paragraph" style="margin-top:12px">Versione debug verificata · 6,7 MB</p>
+      <div class="hash">SHA-256: 4EEA08AEBA609A3076FEB801EC4BCB5671CD89F9530A3F62BECA29A2C072356B</div>
+    </div>
+
+    <div class="callout" style="border:1px solid var(--primary)">
+      <div class="label" style="color:var(--primary-light)">NOTA</div>
+      <p>Il sito web rimane completo e utilizzabile: l’app è semplicemente l’opzione consigliata per chi vuole il massimo da SudokuVision.</p>
+    </div>`;
+}
+
 function render(resetScroll = false) {
   const y = window.scrollY;
   let body = '';
@@ -962,6 +1017,7 @@ function render(resetScroll = false) {
   else if (section === 'lessons') body = renderLessons();
   else if (section === 'lesson') body = renderLesson();
   else if (section === 'generator') body = renderGenerator();
+  else if (section === 'app') body = renderApp();
   app.innerHTML = `<div class="content">${body}</div>${renderNav()}`;
   window.scrollTo(0, resetScroll ? 0 : y);
 }

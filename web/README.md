@@ -1,6 +1,6 @@
 # SudokuVision Web
 
-Versione web dell'app Android: stesso tema scuro, solver offline, generatore con soluzione e controllo, lezioni con quiz/XP/sblocco progressivo e OCR da fotocamera o galleria.
+Versione web dell'app Android: stesso tema scuro, solver offline, generatore con soluzione e controllo, lezioni con quiz/XP/sblocco progressivo e OCR da fotocamera o galleria. Include inoltre una sezione **App** con download dell'APK e indicazioni per installarlo, suggerita come opzione migliore per un'esperienza illimitata.
 
 ## Deploy su Vercel
 
@@ -24,6 +24,7 @@ Apri `http://localhost:3000`. Per testare la function AI localmente serve `verce
 
 ## Note
 
+- L'APK Android è incluso come `web/SudokuVision.apk` e viene servito da `/SudokuVision.apk`.
 - L'OCR usa Tesseract.js caricato da CDN al primo utilizzo: serve connessione internet e, per la fotocamera, contesto HTTPS (Vercel lo fornisce).
 - Il solver, il generatore, le lezioni e il quiz girano tutti offline nel browser.
 - Nessuna chiave API è presente nei file sorgente.

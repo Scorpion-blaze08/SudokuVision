@@ -73,6 +73,10 @@ button, input, select { font: inherit; }
 
 .btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   border: 0;
   border-radius: 14px;
   padding: 12px 14px;
@@ -292,6 +296,30 @@ button, input, select { font: inherit; }
 .result-score { color: var(--muted); font-size: 15px; margin-bottom: 6px; }
 .result-xp { color: var(--accent); font-weight: 700; font-size: 14px; margin-bottom: 20px; }
 .result-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* App download */
+.app-banner { border-color: var(--primary); background: var(--surface-raised); }
+.download-card .step-title { margin-top: 12px; }
+.feature-list, .install-steps { list-style: none; padding: 0; margin: 0; }
+.feature-list li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--stroke); }
+.feature-list li:last-child { border-bottom: 0; }
+.feature-list li > span { font-size: 20px; width: 28px; flex: 0 0 28px; text-align: center; }
+.feature-list strong { display: block; font-size: 13.5px; }
+.feature-list small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; margin-top: 3px; }
+.install-steps { padding-left: 18px; list-style: decimal; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+.install-steps li { padding: 2px 0; }
+.hash {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--stroke);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  word-break: break-all;
+}
 
 /* Generator */
 .gen-actions { margin-bottom: 14px; }

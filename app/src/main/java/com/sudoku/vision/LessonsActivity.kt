@@ -1,41 +1,20 @@
 package com.sudoku.vision
 
-import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.view.View
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import com.sudoku.vision.data.api.GeminiRepository
+import androidx.core.content.ContextCompat
+import com.sudoku.vision.data.lesson.LessonCatalog
 import com.sudoku.vision.databinding.ActivityLessonsBinding
-import kotlinx.coroutines.launch
+import com.sudoku.vision.databinding.ItemLessonBinding
 
 class LessonsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLessonsBinding
-    private val repo by lazy { GeminiRepository(this) }
-    private val prefs by lazy { getSharedPreferences("tutor_prefs", MODE_PRIVATE) }
-
-    private val lessons = listOf(
-        "Cos'è un Sudoku e le regole base",
-        "Naked Singles: cella con un solo candidato",
-        "Hidden Singles: numero in una sola cella",
-        "Eliminazione per riga, colonna e blocco",
-        "Strategie avanzate: coppie e terne nude",
-        "X-Wing e Swordfish (avanzato)"
-    )
-
-    private val fallback = mapOf(
-        "Cos'è un Sudoku e le regole base" to "Un Sudoku è una griglia 9x9 divisa in 9 blocchi 3x3. Ogni riga, colonna e blocco deve contenere i numeri da 1 a 9 senza ripetizioni.",
-        "Naked Singles: cella con un solo candidato" to "Se una cella vuota ha un solo numero possibile, quel numero è obbligatorio. È la mossa più semplice.",
-        "Hidden Singles: numero in una sola cella" to "Un numero può essere inserito in una cella se è l'unico posto in cui quel numero può andare nella sua riga, colonna o blocco.",
-        "Eliminazione per riga, colonna e blocco" to "Quando un numero è presente in una riga/colonna/blocco, può essere eliminato come candidato dalle altre celle della stessa unità.",
-        "Strategie avanzate: coppie e terne nude" to "Se due celle in una stessa unità hanno gli stessi due candidati, quei due numeri non possono apparire altrove nell'unità.",
-        "X-Wing e Swordfish (avanzato)" to "Tecniche avanzate basate su pattern di candidati che si ripetono su righe e colonne, permettendo eliminazioni multiple."
-    )
+    private val prefs by lazy { getSharedPreferences("tutor_prefs", Context.MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,86 +29,86 @@ class LessonsActivity : AppCompatActivity() {
             }
         }
 
-        binding.progressLessons.max = lessons.size
+        binding.progressLessons.max = LessonCatalog.lessons.size
+    }
+
+    override fun onResume() {
+        super.onResume()
         renderLessons()
     }
+
+    private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun color(res: Int): Int = ContextCompat.getColor(this, res)
 
     private fun completedSet(): Set<String> =
         prefs.getStringSet("completed", emptySet()) ?: emptySet()
 
-    private fun completedCount() = completedSet().size
-
     private fun isUnlocked(index: Int): Boolean {
         if (index == 0) return true
-        return completedSet().contains(lessons[index - 1])
-    }
-
-    private fun lessonLabel(index: Int, lesson: String): String {
-        val completed = completedSet().contains(lesson)
-        val locked = !isUnlocked(index)
-        return when {
-            locked -> "🔒 ${index + 1}. $lesson"
-            completed -> "✅ ${index + 1}. $lesson"
-            else -> "▶️ ${index + 1}. $lesson"
-        }
+        return completedSet().contains(LessonCatalog.lessons[index - 1].title)
     }
 
     private fun renderLessons() {
+        val completed = completedSet()
         binding.txtXp.text = "XP: ${prefs.getInt("xp", 0)}"
-        binding.txtProgress.text = "${completedCount()}/${lessons.size} lezioni"
-        binding.progressLessons.progress = completedCount()
+        binding.txtProgress.text = "${completed.size}/${LessonCatalog.lessons.size} lezioni"
+        binding.progressLessons.progress = completed.size
 
         binding.lessonContainer.removeAllViews()
-        lessons.forEachIndexed { index, lesson ->
-            val btn = Button(this).apply {
-                text = lessonLabel(index, lesson)
-                isAllCaps = false
-                setOnClickListener { openLesson(index, lesson) }
+        LessonCatalog.lessons.forEachIndexed { index, content ->
+            val locked = !isUnlocked(index)
+            val done = completed.contains(content.title)
+
+            val item = ItemLessonBinding.inflate(layoutInflater, binding.lessonContainer, false)
+            item.lessonNumber.text = String.format("%02d", index + 1)
+            item.lessonTitle.text = content.title
+            item.lessonMeta.text = if (locked) {
+                getString(R.string.lesson_locked_msg)
+            } else {
+                getString(R.string.lesson_meta_template, content.durationMin, content.questions.size)
             }
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 12 }
-            binding.lessonContainer.addView(btn, lp)
-        }
-    }
 
-    private fun openLesson(index: Int, topic: String) {
-        if (!isUnlocked(index)) {
-            AlertDialog.Builder(this)
-                .setTitle("Lezione bloccata")
-                .setMessage("Completa la lezione precedente per sbloccare questa.")
-                .setPositiveButton("OK", null)
-                .show()
-            return
-        }
-        val progress = ProgressBar(this).apply { visibility = View.VISIBLE }
-        val loadingDialog = AlertDialog.Builder(this)
-            .setTitle("Caricamento...")
-            .setView(progress)
-            .setCancelable(false)
-            .create()
-        loadingDialog.show()
+            val statusRes = when {
+                locked -> R.string.lesson_status_locked to R.color.error
+                done -> R.string.lesson_status_done to R.color.success
+                else -> R.string.lesson_status_todo to R.color.text_secondary
+            }
+            item.lessonStatus.text = getString(statusRes.first)
+            item.lessonStatus.setTextColor(color(statusRes.second))
+            item.lessonStatus.background = GradientDrawable().apply {
+                cornerRadius = dp(10f).toFloat()
+                setColor(color(R.color.surface_variant))
+                setStroke(dp(1f), color(statusRes.second))
+            }
 
-        lifecycleScope.launch {
-            val result = if (repo.hasApiKey()) repo.explainTopic(topic) else Result.failure(Exception("no key"))
-            loadingDialog.dismiss()
-            val text = result.getOrElse { fallback[topic] ?: "Lezione non disponibile." }
-            AlertDialog.Builder(this@LessonsActivity)
-                .setTitle(topic)
-                .setMessage(text)
-                .setPositiveButton("Ho capito! (+10 XP)") { _, _ ->
-                    if (!completedSet().contains(topic)) {
-                        val newSet = completedSet().toMutableSet().apply { add(topic) }
-                        prefs.edit()
-                            .putStringSet("completed", newSet)
-                            .putInt("xp", prefs.getInt("xp", 0) + 10)
-                            .apply()
-                        renderLessons()
-                    }
+            item.lessonNumber.background = GradientDrawable().apply {
+                cornerRadius = dp(10f).toFloat()
+                setColor(color(if (done) R.color.success_bg else R.color.primary_dark))
+            }
+
+            item.root.setOnClickListener {
+                if (locked) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.lesson_locked_msg),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    startActivity(
+                        Intent(this, LessonActivity::class.java)
+                            .putExtra(LessonActivity.EXTRA_LESSON_INDEX, index)
+                    )
                 }
-                .setNegativeButton("Chiudi", null)
-                .show()
+            }
+
+            binding.lessonContainer.addView(
+                item.root,
+                android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(12f) }
+            )
         }
     }
 }

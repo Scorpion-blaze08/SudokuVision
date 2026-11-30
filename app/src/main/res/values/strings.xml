@@ -34,4 +34,37 @@
         <item>Medio</item>
         <item>Difficile</item>
     </string-array>
+
+    <!-- Lessons and quiz -->
+    <string name="lesson_objective">Obiettivo della lezione</string>
+    <string name="lesson_start_quiz">Inizia il quiz</string>
+    <string name="lesson_ai_button">Approfondimento AI</string>
+    <string name="lesson_ai_loading">Sto preparando un approfondimento…</string>
+    <string name="lesson_ai_unavailable">Approfondimento AI non disponibile. La spiegazione qui sopra è completa e funziona offline.</string>
+    <string name="lesson_ai_error">Non sono riuscito a generare l\'approfondimento. Nessun problema: la lezione resta disponibile.</string>
+    <string name="lesson_question_counter">Domanda %1$d di %2$d</string>
+    <string name="lesson_feedback_correct">Corretto!</string>
+    <string name="lesson_feedback_wrong">Non esatto</string>
+    <string name="lesson_next_question">Domanda successiva</string>
+    <string name="lesson_see_result">Vedi il risultato</string>
+    <string name="lesson_result_passed">Lezione completata!</string>
+    <string name="lesson_result_failed">Ci sei quasi!</string>
+    <string name="lesson_result_score">%1$d risposte corrette su %2$d</string>
+    <string name="lesson_result_xp">+%1$d XP guadagnati</string>
+    <string name="lesson_result_already">Lezione già completata</string>
+    <string name="lesson_result_retry_hint">Rivedi la spiegazione e riprova per sbloccare la prossima lezione.</string>
+    <string name="lesson_retry">Riprova il quiz</string>
+    <string name="lesson_review">Rivedi la spiegazione</string>
+    <string name="lesson_finish">Torna alle lezioni</string>
+    <string name="lesson_locked_title">Lezione bloccata</string>
+    <string name="lesson_locked_msg">Completa prima la lezione precedente.</string>
+    <string name="lesson_status_done">Completata</string>
+    <string name="lesson_status_locked">Bloccata</string>
+    <string name="lesson_status_todo">Da fare</string>
+    <string name="lesson_meta_template">%1$d min · %2$d domande</string>
+
+    <!-- Solution explanation dialog -->
+    <string name="solution_explanation_badge">ANALISI</string>
+    <string name="solution_explanation_title">Come ho risolto</string>
+    <string name="solution_explanation_close">Ho capito</string>
 </resources>

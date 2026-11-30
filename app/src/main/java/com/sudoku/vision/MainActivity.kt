@@ -3,6 +3,8 @@ package com.sudoku.vision
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -22,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import com.sudoku.vision.databinding.ActivityMainBinding
 import com.sudoku.vision.data.api.GeminiRepository
 import com.sudoku.vision.ui.viewmodel.SudokuViewModel
+import com.sudoku.vision.util.RichTextFormatter
 import kotlinx.coroutines.launch
 import com.sudoku.vision.util.ImageUtils
 import java.io.File
@@ -194,12 +197,26 @@ class MainActivity : AppCompatActivity() {
             val text = result.getOrElse {
                 "Senza API Key non posso generare la spiegazione. Ecco un consiglio: cerca naked singles e hidden singles."
             }
-            AlertDialog.Builder(this@MainActivity)
-                .setTitle("Spiegazione del Sudoku")
-                .setMessage(text)
-                .setPositiveButton("OK", null)
-                .show()
+            showExplanationDialog(text)
         }
+    }
+
+    private fun showExplanationDialog(text: String) {
+        val view = layoutInflater.inflate(R.layout.dialog_explanation, null)
+        val dialog = android.app.Dialog(this).apply {
+            setContentView(view)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
+        view.findViewById<android.widget.TextView>(R.id.txtDialogBody).text =
+            RichTextFormatter.format(
+                raw = text,
+                textColor = ContextCompat.getColor(this, R.color.text_secondary),
+                accentColor = ContextCompat.getColor(this, R.color.primary_light)
+            )
+        view.findViewById<android.widget.Button>(R.id.btnDialogClose).setOnClickListener {
+            dialog.dismiss()
+        }
+        dialog.show()
     }
 
     private fun handleImage(uri: Uri) {

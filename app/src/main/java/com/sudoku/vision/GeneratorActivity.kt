@@ -2,8 +2,11 @@ package com.sudoku.vision
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.sudoku.vision.data.model.SudokuGrid
 import com.sudoku.vision.databinding.ActivityGeneratorBinding
 import com.sudoku.vision.util.SudokuSolver
@@ -14,6 +17,8 @@ class GeneratorActivity : AppCompatActivity() {
     private var puzzle: SudokuGrid = SudokuGrid.empty()
     private var solution: SudokuGrid = SudokuGrid.empty()
     private var currentGrid: SudokuGrid = SudokuGrid.empty()
+
+    private enum class CheckState { CORRECT, WRONG, CONFLICT, INCOMPLETE }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,20 +47,35 @@ class GeneratorActivity : AppCompatActivity() {
             generate(binding.spinnerDifficulty.selectedItemPosition)
         }
         binding.btnCheck.setOnClickListener {
-            binding.txtGeneratorStatus.text = when {
-                !SudokuSolver.isGridValid(currentGrid) -> "Ci sono conflitti nella griglia."
-                currentGrid.isFull() && currentGrid == solution -> "Completato! 🎉"
-                else -> "Nessun errore. Continua così!"
+            when {
+                !SudokuSolver.isGridValid(currentGrid) -> {
+                    showCheckFlag(CheckState.CONFLICT)
+                    binding.txtGeneratorStatus.text = getString(R.string.generator_status_conflict)
+                }
+                currentGrid.isFull() && currentGrid == solution -> {
+                    showCheckFlag(CheckState.CORRECT)
+                    binding.txtGeneratorStatus.text = getString(R.string.generator_status_correct)
+                }
+                currentGrid.isFull() -> {
+                    showCheckFlag(CheckState.WRONG)
+                    binding.txtGeneratorStatus.text = getString(R.string.generator_status_wrong)
+                }
+                else -> {
+                    showCheckFlag(CheckState.INCOMPLETE)
+                    binding.txtGeneratorStatus.text = getString(R.string.generator_status_incomplete)
+                }
             }
         }
         binding.btnSolution.setOnClickListener {
             binding.generatorGrid.setSolvedGrid(solution)
             binding.txtGeneratorStatus.text = "Soluzione mostrata."
+            hideCheckFlag()
         }
         binding.btnReset.setOnClickListener {
             currentGrid = puzzle
             binding.generatorGrid.setGrid(puzzle)
             binding.txtGeneratorStatus.text = ""
+            hideCheckFlag()
         }
 
         generate(1)
@@ -95,8 +115,52 @@ class GeneratorActivity : AppCompatActivity() {
                 currentGrid = puz
                 binding.generatorGrid.setGrid(puzzle)
                 binding.txtGeneratorStatus.text = "Nuovo puzzle generato."
+                hideCheckFlag()
             }
         }.start()
+    }
+
+    private fun showCheckFlag(state: CheckState) {
+        val labelRes = when (state) {
+            CheckState.CORRECT -> R.string.generator_check_correct
+            CheckState.WRONG -> R.string.generator_check_wrong
+            CheckState.CONFLICT -> R.string.generator_check_conflict
+            CheckState.INCOMPLETE -> R.string.generator_check_incomplete
+        }
+        val backgroundRes = when (state) {
+            CheckState.CORRECT -> R.color.success_bg
+            CheckState.WRONG, CheckState.CONFLICT -> R.color.error_bg
+            CheckState.INCOMPLETE -> R.color.surface_variant
+        }
+        val strokeRes = when (state) {
+            CheckState.CORRECT -> R.color.success
+            CheckState.WRONG, CheckState.CONFLICT -> R.color.error
+            CheckState.INCOMPLETE -> R.color.stroke
+        }
+        val textRes = when (state) {
+            CheckState.CORRECT -> R.color.success
+            CheckState.WRONG, CheckState.CONFLICT -> R.color.error
+            CheckState.INCOMPLETE -> R.color.text_secondary
+        }
+
+        val density = resources.displayMetrics.density
+        binding.checkFlag.apply {
+            text = getString(labelRes)
+            setTextColor(ContextCompat.getColor(this@GeneratorActivity, textRes))
+            background = GradientDrawable().apply {
+                cornerRadius = 10f * density
+                setColor(ContextCompat.getColor(this@GeneratorActivity, backgroundRes))
+                setStroke(
+                    (1f * density).toInt(),
+                    ContextCompat.getColor(this@GeneratorActivity, strokeRes)
+                )
+            }
+            visibility = View.VISIBLE
+        }
+    }
+
+    private fun hideCheckFlag() {
+        binding.checkFlag.visibility = View.GONE
     }
 
     private fun generateFull(): Array<IntArray> {

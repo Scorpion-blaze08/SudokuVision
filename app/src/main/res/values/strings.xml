@@ -67,4 +67,15 @@
     <string name="solution_explanation_badge">ANALISI</string>
     <string name="solution_explanation_title">Come ho risolto</string>
     <string name="solution_explanation_close">Ho capito</string>
+
+    <!-- Generator check flag -->
+    <string name="generator_grid_label">La tua griglia</string>
+    <string name="generator_check_correct">✓ Corretto</string>
+    <string name="generator_check_wrong">✗ Errato</string>
+    <string name="generator_check_conflict">! Conflitti</string>
+    <string name="generator_check_incomplete">… Incompleto</string>
+    <string name="generator_status_correct">Sudoku completato correttamente. Ottimo lavoro!</string>
+    <string name="generator_status_wrong">La griglia è completa ma non è la soluzione corretta.</string>
+    <string name="generator_status_conflict">Ci sono conflitti nella griglia. Correggi i numeri.</string>
+    <string name="generator_status_incomplete">Nessun conflitto: continua a compilare.</string>
 </resources>

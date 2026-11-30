@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">AI Sudoku Vision</string>
+    <string name="api_key_hint">Incolla qui la tua Gemini API Key</string>
+    <string name="save_api_key">Salva API Key</string>
+    <string name="take_photo">Scatta Foto</string>
+    <string name="pick_gallery">Scegli dalla Galleria</string>
+    <string name="ocr_button">Analizza Sudoku (OCR)</string>
+    <string name="suggest_move">Suggerisci Mossa</string>
+    <string name="solve_sudoku">Risolvi Sudoku</string>
+    <string name="clear_grid">Pulisci Griglia</string>
+    <string name="no_api_key">Inserisci prima la API Key</string>
+    <string name="ocr_loading">Analisi immagine in corso…</string>
+    <string name="solve_loading">Risoluzione in corso…</string>
+    <string name="suggest_loading">Cerco la mossa migliore…</string>
+    <string name="api_key_saved">API Key salvata!</string>
+    <string name="error_generic">Errore: %1$s</string>
+    <string name="move_explanation">Spiegazione</string>
+    <string name="ai_filled">Celle inserite dall\'AI</string>
+    <string name="original">Cifre originali</string>
+</resources>

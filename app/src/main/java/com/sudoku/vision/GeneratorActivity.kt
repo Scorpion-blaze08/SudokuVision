@@ -66,6 +66,7 @@ class GeneratorActivity : AppCompatActivity() {
         }
         binding.btnSolution.setOnClickListener {
             binding.generatorGrid.setSolvedGrid(solution)
+            currentGrid = solution
             binding.txtGeneratorStatus.text = "Soluzione mostrata."
             hidePopup()
         }

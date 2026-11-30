@@ -26,7 +26,7 @@ class GeminiApi(private val apiKey: String) {
 
     companion object {
         private const val BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
-        private const val MODEL = "gemini-2.0-flash"
+        private const val MODEL = "gemini-3-flash-preview"
     }
 
     suspend fun ocrImage(base64Image: String, mimeType: String = "image/jpeg"): Result<SudokuGrid> =

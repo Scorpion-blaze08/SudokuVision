@@ -8,7 +8,7 @@ permette la correzione manuale e offre suggerimenti mosse / risoluzione completa
 
 - **Sezione API Key**: incolla la tua Gemini API Key (salvata in SharedPreferences).
 - **Acquisizione immagine**: scatto foto con fotocamera o selezione dalla galleria.
-- **OCR Sudoku**: invio immagine a Gemini (gemini-2.0-flash) con Structured Output JSON.
+- **OCR Sudoku**: invio immagine a Gemini (gemini-3-flash-preview) con Structured Output JSON.
 - **Griglia editabile**: rendering 9x9, correzione manuale degli errori di riconoscimento.
 - **Suggerisci Mossa**: Gemini trova la mossa più semplice e spiega la logica.
 - **Risolvi Sudoku**: solutore locale (backtracking) + evidenziazione celle AI.

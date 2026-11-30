@@ -1,5 +1,6 @@
 package com.sudoku.vision
 
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -9,6 +10,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatDelegate
 import android.text.InputType
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -55,7 +57,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val themePrefs by lazy { getSharedPreferences("theme_prefs", Context.MODE_PRIVATE) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        applySavedTheme()
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -91,8 +96,8 @@ class MainActivity : AppCompatActivity() {
         binding.btnClear.setOnClickListener {
             viewModel.clearGrid()
             binding.txtMoveExplanation.text = ""
-            binding.txtStatus.text = ""
         }
+        binding.btnTheme.setOnClickListener { toggleTheme() }
     }
 
     private fun launchCamera() {
@@ -130,8 +135,49 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun applySavedTheme() {
+        val dark = themePrefs.getBoolean("dark", false)
+        AppCompatDelegate.setDefaultNightMode(
+            if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
+
+    private fun toggleTheme() {
+        val dark = !themePrefs.getBoolean("dark", false)
+        themePrefs.edit().putBoolean("dark", dark).apply()
+        AppCompatDelegate.setDefaultNightMode(
+            if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        )
+        recreate()
+    }
+
+    private fun showPopup(message: String, isError: Boolean = false) {
+        binding.popupText.text = message
+        binding.popupContainer.setBackgroundColor(
+            if (isError) android.graphics.Color.parseColor("#C62828") else android.graphics.Color.parseColor("#2E7D32")
+        )
+        binding.popupContainer.visibility = View.VISIBLE
+        binding.popupContainer.animate().cancel()
+        binding.popupContainer.alpha = 0f
+        binding.popupContainer.scaleX = 0.8f
+        binding.popupContainer.scaleY = 0.8f
+        binding.popupContainer.animate()
+            .alpha(1f).scaleX(1f).scaleY(1f)
+            .setDuration(250).start()
+        binding.popupContainer.removeCallbacks(hidePopupRunnable)
+        binding.popupContainer.postDelayed(hidePopupRunnable, if (isError) 4000L else 3000L)
+    }
+
+    private val hidePopupRunnable = Runnable {
+        binding.popupContainer.animate()
+            .alpha(0f).scaleX(0.8f).scaleY(0.8f)
+            .setDuration(200)
+            .withEndAction { binding.popupContainer.visibility = View.GONE }
+            .start()
+    }
+
     private fun handleImage(uri: Uri) {
-        binding.txtStatus.text = "Immagine caricata. Premi 'Analizza Sudoku'."
+        showPopup("Immagine caricata. Premi 'Analizza Sudoku'.", false)
         binding.btnOcr.setOnClickListener {
             val base64 = ImageUtils.uriToBase64(this, uri)
             val mime = ImageUtils.getMimeType(this, uri)
@@ -164,13 +210,13 @@ class MainActivity : AppCompatActivity() {
         })
         viewModel.error.observe(this, Observer { err ->
             err?.let {
-                binding.txtStatus.text = "Errore: $it"
+                showPopup("Errore: $it", true)
                 viewModel.clearError()
             }
         })
         viewModel.statusMessage.observe(this, Observer { msg ->
             msg?.let {
-                binding.txtStatus.text = it
+                showPopup(it, false)
                 viewModel.clearStatus()
             }
         })

@@ -94,6 +94,11 @@ class MainActivity : AppCompatActivity() {
         binding.btnClear.setOnClickListener {
             viewModel.clearGrid()
             binding.txtMoveExplanation.text = ""
+            binding.imgPreview.visibility = View.GONE
+            binding.imgPreview.setImageBitmap(null)
+        }
+        binding.btnTutor.setOnClickListener {
+            startActivity(Intent(this, TutorActivity::class.java))
         }
     }
 
@@ -158,6 +163,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleImage(uri: Uri) {
+        try {
+            binding.imgPreview.setImageBitmap(ImageUtils.loadPreviewBitmap(this, uri))
+            binding.imgPreview.visibility = View.VISIBLE
+        } catch (e: Exception) {
+            binding.imgPreview.visibility = View.GONE
+        }
         showPopup("Immagine caricata. Premi 'Analizza Sudoku'.", false)
         binding.btnOcr.setOnClickListener {
             val base64 = ImageUtils.uriToBase64(this, uri)

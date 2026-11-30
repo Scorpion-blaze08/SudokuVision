@@ -29,4 +29,6 @@ class GeminiRepository(context: Context) {
     suspend fun suggestMove(grid: SudokuGrid) = api().suggestMove(grid)
 
     fun solveLocal(grid: SudokuGrid): SudokuGrid? = SudokuSolver.solve(grid)
+
+    suspend fun explainTopic(topic: String) = api().explainTopic(topic)
 }

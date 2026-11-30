@@ -144,6 +144,20 @@ logica in italiano" }"""
         return parts[0].asJsonObject.get("text").asString
     }
 
+    suspend fun explainTopic(topic: String): Result<String> =
+        withContext(Dispatchers.IO) {
+            try {
+                val prompt = """Sei un tutor di Sudoku. Spiega in italiano in modo semplice e didattico (stile Duolingo, max 120 parole)
+l'argomento: "$topic". Usa esempi concreti se utile. Non usare JSON, solo testo."""
+                val body = buildTextRequestJson(prompt)
+                val response = executeRequest(body)
+                val text = extractText(response)
+                Result.success(text.trim())
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
     private fun extractJson(text: String): String {
         // Find JSON object in text
         val start = text.indexOf('{')

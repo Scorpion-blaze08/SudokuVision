@@ -21,6 +21,11 @@ object ImageUtils {
         return File.createTempFile("SUDOKU_${timeStamp}_", ".jpg", storageDir)
     }
 
+    fun loadPreviewBitmap(context: Context, uri: Uri): Bitmap {
+        val bmp = loadBitmap(context, uri)
+        return scaleBitmap(bmp, 512)
+    }
+
     fun uriToBase64(context: Context, uri: Uri): String {
         val bitmap = loadBitmap(context, uri)
         val scaled = scaleBitmap(bitmap, 1024)

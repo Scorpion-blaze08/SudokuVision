@@ -60,23 +60,10 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setupApiKeySection()
         setupButtons()
         observeViewModel()
 
         binding.sudokuGrid.onCellTap = { r, c -> showCellEditDialog(r, c) }
-    }
-
-    private fun setupApiKeySection() {
-        binding.editApiKey.setText(viewModel.apiKey)
-        binding.btnSaveApiKey.setOnClickListener {
-            val key = binding.editApiKey.text.toString().trim()
-            if (key.isEmpty()) {
-                Toast.makeText(this, "Inserisci una API Key valida", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            viewModel.saveApiKey(key)
-        }
     }
 
     private fun setupButtons() {

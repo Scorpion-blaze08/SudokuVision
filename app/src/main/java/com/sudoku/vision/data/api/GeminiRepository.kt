@@ -2,6 +2,7 @@ package com.sudoku.vision.data.api
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.sudoku.vision.BuildConfig
 import com.sudoku.vision.data.model.SudokuGrid
 import com.sudoku.vision.util.SudokuSolver
 
@@ -11,7 +12,8 @@ class GeminiRepository(context: Context) {
         context.getSharedPreferences("sudoku_prefs", Context.MODE_PRIVATE)
 
     var apiKey: String
-        get() = prefs.getString("api_key", "") ?: ""
+        get() = BuildConfig.GEMINI_API_KEY.takeIf { it.isNotBlank() }
+            ?: (prefs.getString("api_key", "") ?: "")
         set(value) = prefs.edit().putString("api_key", value).apply()
 
     fun hasApiKey(): Boolean = apiKey.isNotBlank()

@@ -7,12 +7,35 @@ android {
     namespace 'com.sudoku.vision'
     compileSdk 34
 
+    def geminiApiKey = System.getenv("GEMINI_API_KEY") ?: ""
+    if (geminiApiKey.isEmpty()) {
+        def lp = new Properties()
+        def lpFile = rootProject.file("local.properties")
+        if (lpFile.exists()) {
+            lpFile.withInputStream { lp.load(it) }
+            geminiApiKey = lp.getProperty("GEMINI_API_KEY", "")
+        }
+    }
+    // Also allow a .env file at project root
+    if (geminiApiKey.isEmpty()) {
+        def envFile = rootProject.file(".env")
+        if (envFile.exists()) {
+            envFile.eachLine { line ->
+                def parts = line.split("=", 2)
+                if (parts.length == 2 && parts[0].trim() == "GEMINI_API_KEY") {
+                    geminiApiKey = parts[1].trim()
+                }
+            }
+        }
+    }
+
     defaultConfig {
         applicationId "com.sudoku.vision"
         minSdk 24
         targetSdk 34
         versionCode 1
         versionName "1.0"
+        buildConfigField "String", "GEMINI_API_KEY", "\"${geminiApiKey}\""
     }
 
     buildTypes {
@@ -30,6 +53,7 @@ android {
     }
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
 }
 

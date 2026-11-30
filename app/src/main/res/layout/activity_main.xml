@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#F5F7FA">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -9,43 +10,39 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- API Key Section -->
+        <!-- Title -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Gemini API Key"
+            android:text="AI Sudoku Vision"
+            android:textSize="24sp"
             android:textStyle="bold"
-            android:textSize="16sp"
+            android:textColor="#1A237E"
+            android:gravity="center"
             android:layout_marginBottom="4dp" />
 
-        <EditText
-            android:id="@+id/editApiKey"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/api_key_hint"
-            android:inputType="text"
-            android:layout_marginBottom="8dp" />
-
-        <Button
-            android:id="@+id/btnSaveApiKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/save_api_key"
+            android:text="Scatta o scegli una foto di un Sudoku, poi analizza e risolvi."
+            android:textSize="13sp"
+            android:textColor="#555555"
+            android:gravity="center"
             android:layout_marginBottom="16dp" />
 
-        <!-- Image Acquisition -->
+        <!-- Image acquisition -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="8dp">
 
             <Button
                 android:id="@+id/btnTakePhoto"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/take_photo"
+                android:text="Scatta Foto"
                 android:layout_marginEnd="8dp" />
 
             <Button
@@ -53,37 +50,78 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/pick_gallery" />
+                android:text="Galleria" />
         </LinearLayout>
 
         <Button
             android:id="@+id/btnOcr"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/ocr_button"
+            android:text="Analizza Sudoku (OCR)"
             android:enabled="false"
             android:layout_marginBottom="16dp" />
 
         <!-- Sudoku Grid -->
-        <com.sudoku.vision.ui.components.SudokuGridView
-            android:id="@+id/sudokuGrid"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="360dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:elevation="4dp"
+            android:padding="4dp"
+            android:layout_marginBottom="16dp">
+
+            <com.sudoku.vision.ui.components.SudokuGridView
+                android:id="@+id/sudokuGrid"
+                android:layout_width="match_parent"
+                android:layout_height="360dp" />
+        </LinearLayout>
+
+        <!-- Legend -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="12dp">
+
+            <View
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:background="#1A237E"
+                android:layout_marginEnd="6dp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Originali  "
+                android:textSize="12sp" />
+
+            <View
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:background="#2E7D32"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="6dp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Inserite dall'AI"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <!-- Action Buttons -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="8dp">
 
             <Button
                 android:id="@+id/btnSuggestMove"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/suggest_move"
+                android:text="Suggerisci Mossa"
                 android:layout_marginEnd="8dp" />
 
             <Button
@@ -91,17 +129,17 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/solve_sudoku" />
+                android:text="Risolvi" />
         </LinearLayout>
 
         <Button
             android:id="@+id/btnClear"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/clear_grid"
+            android:text="Pulisci Griglia"
             android:layout_marginBottom="12dp" />
 
-        <!-- Status / Explanation -->
+        <!-- Status -->
         <ProgressBar
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
@@ -115,6 +153,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="14sp"
+            android:textColor="#333333"
             android:layout_marginBottom="8dp" />
 
         <TextView
@@ -122,8 +161,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="14sp"
-            android:padding="8dp"
-            android:background="#F0F0F0" />
+            android:padding="12dp"
+            android:background="#E8F5E9"
+            android:textColor="#1B5E20" />
 
     </LinearLayout>
 </ScrollView>

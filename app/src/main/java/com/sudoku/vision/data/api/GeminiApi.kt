@@ -147,8 +147,15 @@ logica in italiano" }"""
     suspend fun explainTopic(topic: String): Result<String> =
         withContext(Dispatchers.IO) {
             try {
-                val prompt = """Sei un tutor di Sudoku. Spiega in italiano in modo semplice e didattico (stile Duolingo, max 120 parole)
-l'argomento: "$topic". Usa esempi concreti se utile. Non usare JSON, solo testo."""
+                val prompt = """Sei un tutor di Sudoku. Spiega in italiano, in modo semplice e didattico (stile Duolingo, massimo 120 parole), l'argomento: "$topic".
+
+Regole di formattazione OBBLIGATORIE:
+- usa solo testo semplice, senza Markdown;
+- non usare asterischi, cancelletti, backtick, parentesi quadre o emoji;
+- inizia con un titolo breve scritto su una riga da solo;
+- poi scrivi da 2 a 4 paragrafi brevi, separati da una riga vuota;
+- se servono esempi o passaggi, usa elenchi con "- " all'inizio della riga;
+- non usare JSON e non aggiungere commenti fuori dalla spiegazione."""
                 val body = buildTextRequestJson(prompt)
                 val response = executeRequest(body)
                 val text = extractText(response)

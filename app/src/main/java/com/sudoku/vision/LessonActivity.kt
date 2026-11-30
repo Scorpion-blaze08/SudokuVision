@@ -20,7 +20,9 @@ import com.sudoku.vision.data.lesson.LessonBlock
 import com.sudoku.vision.data.lesson.LessonCatalog
 import com.sudoku.vision.data.lesson.LessonContent
 import com.sudoku.vision.databinding.ActivityLessonBinding
-import com.sudoku.vision.util.RichTextFormatter
+import com.sudoku.vision.util.AiBlock
+import com.sudoku.vision.util.AiBlockType
+import com.sudoku.vision.util.AiExplanationParser
 import kotlinx.coroutines.launch
 
 class LessonActivity : AppCompatActivity() {
@@ -214,6 +216,9 @@ class LessonActivity : AppCompatActivity() {
 
     private fun showAiDeepDive() {
         binding.aiCard.visibility = View.VISIBLE
+        binding.aiContentContainer.visibility = View.GONE
+        binding.txtAi.visibility = View.VISIBLE
+
         if (!repo.hasApiKey()) {
             binding.aiProgress.visibility = View.GONE
             binding.txtAi.text = getString(R.string.lesson_ai_unavailable)
@@ -228,16 +233,107 @@ class LessonActivity : AppCompatActivity() {
             val result = repo.explainTopic(lesson.title)
             binding.btnAi.isEnabled = true
             binding.aiProgress.visibility = View.GONE
-            binding.txtAi.text = if (result.isSuccess) {
-                RichTextFormatter.format(
-                    raw = result.getOrThrow(),
-                    textColor = color(R.color.text_primary),
-                    accentColor = color(R.color.primary_light)
-                )
-            } else {
-                getString(R.string.lesson_ai_error)
+
+            if (result.isFailure) {
+                binding.txtAi.visibility = View.VISIBLE
+                binding.txtAi.text = getString(R.string.lesson_ai_error)
+                return@launch
+            }
+
+            val blocks = AiExplanationParser.parse(result.getOrThrow())
+            if (blocks.isEmpty()) {
+                binding.txtAi.visibility = View.VISIBLE
+                binding.txtAi.text = getString(R.string.lesson_ai_error)
+                return@launch
+            }
+
+            binding.txtAi.visibility = View.GONE
+            renderAiBlocks(blocks)
+        }
+    }
+
+    private fun renderAiBlocks(blocks: List<AiBlock>) {
+        binding.aiContentContainer.removeAllViews()
+        blocks.forEach { block ->
+            when (block.type) {
+                AiBlockType.HEADING -> addAiHeading(block.text)
+                AiBlockType.PARAGRAPH -> addAiParagraph(block.text)
+                AiBlockType.BULLET -> addAiBullet(block.text, null)
+                AiBlockType.NUMBERED -> {
+                    val number = block.text.substringBefore(". ")
+                    val body = block.text.substringAfter(". ")
+                    addAiBullet(body, number)
+                }
             }
         }
+        binding.aiContentContainer.visibility = View.VISIBLE
+    }
+
+    private fun addAiHeading(text: String) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(6f), 0, dp(2f))
+        }
+        row.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = dp(2f).toFloat()
+                setColor(color(R.color.primary_light))
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(4f), dp(18f)).apply {
+                rightMargin = dp(8f)
+            }
+        })
+        row.addView(TextView(this).apply {
+            this.text = text
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(color(R.color.primary_light))
+        })
+        addAiView(row, 4f)
+    }
+
+    private fun addAiParagraph(text: String) {
+        addAiView(TextView(this).apply {
+            this.text = text
+            textSize = 13.5f
+            setTextColor(color(R.color.text_secondary))
+            setLineSpacing(dp(4f).toFloat(), 1f)
+            setPadding(0, 0, 0, dp(6f))
+        }, 2f)
+    }
+
+    private fun addAiBullet(text: String, number: String?) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+            setPadding(0, dp(4f), 0, 0)
+        }
+        row.addView(TextView(this).apply {
+            this.text = number?.let { "$it." } ?: "•"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(color(R.color.primary_light))
+            layoutParams = LinearLayout.LayoutParams(dp(24f), LinearLayout.LayoutParams.WRAP_CONTENT)
+        })
+        row.addView(TextView(this).apply {
+            this.text = text
+            textSize = 13.5f
+            setTextColor(color(R.color.text_primary))
+            setLineSpacing(dp(3f).toFloat(), 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        addAiView(row, 2f)
+    }
+
+    private fun addAiView(view: View, bottomMarginDp: Float) {
+        binding.aiContentContainer.addView(
+            view,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(bottomMarginDp) }
+        )
     }
 
     private fun startQuiz() {
